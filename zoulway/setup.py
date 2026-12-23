@@ -2,6 +2,7 @@ import frappe
 import os
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from zoulway.custom.custom_field.crm_lead import get_crm_lead_custom_fields
 from zoulway.custom.custom_field.job_opening import get_job_opening_custom_fields
 from zoulway.custom.custom_field.task import get_task_custom_fields
 
@@ -15,6 +16,7 @@ def after_migrate():
 def before_uninstall():
     delete_custom_fields(get_job_opening_custom_fields())
     delete_custom_fields(get_task_custom_fields())
+    delete_custom_fields(get_crm_lead_custom_fields())
 
 
 def get_custom_fields():
@@ -23,6 +25,9 @@ def get_custom_fields():
 	'''
 	custom_fields = get_job_opening_custom_fields()
 	custom_fields.update(get_task_custom_fields())
+	# Frappe CRM is optional. Its fields are added on the first migrate after it is installed.
+	if frappe.db.exists("DocType", "CRM Lead"):
+		custom_fields.update(get_crm_lead_custom_fields())
 	return custom_fields
 
 def delete_custom_fields(custom_fields: dict):
