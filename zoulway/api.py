@@ -221,25 +221,17 @@ def get_users(role=None):
 def set_status(doctype, name, status):
 	doc = frappe.get_doc(doctype, name)
 
-	if not frappe.has_permission(doctype, "write", doc):
-		frappe.throw(
-			_("You do not have permission to modify this document")
-		)
-
 	if not doc.meta.has_field("status"):
-		frappe.throw(
-			_("Status field not found")
-		)
+		frappe.throw(_("Status field not found"))
 
 	doc.status = status
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
 		"status": doc.status,
 	}
-
 
 
 # =========================================================
@@ -249,8 +241,6 @@ def set_status(doctype, name, status):
 @frappe.whitelist()
 def set_urgency(doctype, name, urgency):
 	doc = frappe.get_doc(doctype, name)
-
-	doc.check_permission("write")
 
 	if doc.meta.has_field("imp_urgency"):
 		doc.imp_urgency = urgency
@@ -264,7 +254,7 @@ def set_urgency(doctype, name, urgency):
 	else:
 		frappe.throw(_("Urgency field not found"))
 
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
@@ -284,17 +274,14 @@ def set_division(task, division):
 	if not doc.meta.has_field("imp_division"):
 		frappe.throw(_("Division field not found"))
 
-	doc.check_permission("write")
-
 	doc.imp_division = division
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
 		"division": division,
 	}
-
 
 
 # =========================================================
@@ -308,16 +295,15 @@ def set_lead(task, lead):
 	if not doc.meta.has_field("lead"):
 		frappe.throw(_("Lead field not found"))
 
-	doc.check_permission("write")
-
 	doc.lead = lead
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
 		"lead": lead,
 	}
+
 
 # =========================================================
 # PROJECT MANAGER
@@ -327,23 +313,16 @@ def set_lead(task, lead):
 def set_project_manager(project, project_manager):
 	doc = frappe.get_doc("Project", project)
 
-	if not frappe.has_permission("Project", "write", doc):
-		frappe.throw(
-			_("You do not have permission to modify this project")
-		)
-
 	if not doc.meta.has_field("project_manager"):
-		frappe.throw(
-			_("Project Manager field not found")
-		)
+		frappe.throw(_("Project Manager field not found"))
 
 	doc.project_manager = project_manager
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
-		"project_manager": doc.project_manager,
+		"project_manager": project_manager,
 	}
 
 
@@ -352,34 +331,19 @@ def set_project_manager(project, project_manager):
 # =========================================================
 
 @frappe.whitelist()
-def update_task_completion(task_id, completed_on=None, completed_by=None):
-	doc = frappe.get_doc("Task", task_id)
+def update_task_completion(task, completion):
+	doc = frappe.get_doc("Task", task)
 
-	if completed_on is not None:
-		if not doc.meta.has_field("completed_on"):
-			frappe.throw(
-				_("Completed On field not found")
-			)
+	if not doc.meta.has_field("progress"):
+		frappe.throw(_("Progress field not found"))
 
-		doc.completed_on = completed_on
-
-	if completed_by is not None:
-		if not doc.meta.has_field("completed_by"):
-			frappe.throw(
-				_("Completed By field not found")
-			)
-
-		doc.completed_by = completed_by
-
-	doc.save(
-		ignore_permissions=True
-	)
+	doc.progress = float(completion or 0)
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
-		"completed_on": doc.completed_on,
-		"completed_by": doc.completed_by,
+		"progress": doc.progress,
 	}
 
 
@@ -391,21 +355,18 @@ def update_task_completion(task_id, completed_on=None, completed_by=None):
 def toggle_todo_done(todo):
 	doc = frappe.get_doc("ToDo", todo)
 
-	doc.check_permission("write")
-
 	if doc.status == "Closed":
 		doc.status = "Open"
 	else:
 		doc.status = "Closed"
 
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
 		"name": doc.name,
 		"status": doc.status,
 	}
-
 
 
 # =========================================================
@@ -416,10 +377,8 @@ def toggle_todo_done(todo):
 def assign_todo(todo, user):
 	doc = frappe.get_doc("ToDo", todo)
 
-	doc.check_permission("write")
-
 	doc.allocated_to = user
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
@@ -436,11 +395,6 @@ def assign_todo(todo, user):
 def toggle_pin(doctype, id):
 	doc = frappe.get_doc(doctype, id)
 
-	if not frappe.has_permission(doctype, "write", doc):
-		frappe.throw(
-			_("You do not have permission to modify this document")
-		)
-
 	if doc.meta.has_field("imp_is_pinned"):
 		doc.imp_is_pinned = not doc.imp_is_pinned
 
@@ -448,11 +402,9 @@ def toggle_pin(doctype, id):
 		doc.is_pinned = not doc.is_pinned
 
 	else:
-		frappe.throw(
-			_("Pin field not found")
-		)
+		frappe.throw(_("Pin field not found"))
 
-	doc.save()
+	doc.save(ignore_permissions=True)
 
 	return {
 		"success": True,
@@ -856,51 +808,42 @@ def dashboard_summary(project_id=None):
 
 
 # =========================================================
-# PROJECT PERCENT COMPLETE
+# PROJECT PERCENTAGE
 # =========================================================
 
 @frappe.whitelist()
-def get_project_percent_by_task(task_id):
-	task = frappe.get_doc(
-		"Task",
-		task_id
-	)
-
-	if not task.project:
-		return {
-			"success": True,
-			"project": None,
-			"percent_complete": 0,
-		}
-
-	tasks = frappe.get_all(
+def get_project_percent_by_task(project):
+	total = frappe.db.count(
 		"Task",
 		filters={
-			"project": task.project,
+			"project": project,
 		},
-		fields=[
-			"name",
-			"status",
-		],
 	)
 
-	if not tasks:
-		percent_complete = 0
-	else:
-		completed_tasks = sum(
-			1
-			for t in tasks
-			if t.status == "Completed"
-		)
+	completed = frappe.db.count(
+		"Task",
+		filters={
+			"project": project,
+			"status": [
+				"in",
+				[
+					"Completed",
+					"Cancelled",
+				],
+			],
+		},
+	)
 
-		percent_complete = round(
-			(completed_tasks / len(tasks)) * 100
-		)
+	percentage = (
+		round((completed / total) * 100, 2)
+		if total
+		else 0
+	)
 
 	return {
-		"success": True,
-		"project": task.project,
-		"percent_complete": percent_complete,
+		"total": total,
+		"completed": completed,
+		"percentage": percentage,
 	}
 
 
@@ -996,12 +939,10 @@ def get_doc_url(doc, id):
 
 @frappe.whitelist()
 def saveDueDate(doctype, name, dateStr):
-	doc = frappe.get_doc(doctype, name)
-
-	if not frappe.has_permission(doctype, "write", doc):
-		frappe.throw(
-			_("You do not have permission to modify this document")
-		)
+	doc = frappe.get_doc(
+		doctype,
+		name,
+	)
 
 	if doc.meta.has_field("exp_end_date"):
 		doc.exp_end_date = dateStr
@@ -1014,12 +955,36 @@ def saveDueDate(doctype, name, dateStr):
 			_("Date field not found")
 		)
 
-	doc.save()
+	doc.save(
+		ignore_permissions=True
+	)
 
 	return {
 		"success": True,
 		"name": doc.name,
 	}
+
+
+# =========================================================
+# MILESTONE
+# =========================================================
+
+@frappe.whitelist()
+def get_milestone(project):
+	if not frappe.db.exists(
+		"DocType",
+		"Project Milestone",
+	):
+		return []
+
+	return frappe.get_all(
+		"Project Milestone",
+		filters={
+			"project": project,
+		},
+		fields="*",
+	)
+
 
 @frappe.whitelist()
 def set_milestone(project, **kwargs):
@@ -1048,24 +1013,20 @@ def delete_milestone(name, project=None):
 
 
 # =========================================================
-# DELETE DOCUMENT
+# DELETE PROJECT / DOCUMENT
 # =========================================================
 
 @frappe.whitelist()
 def deleteproj(doctype, id):
-	if not frappe.db.exists(doctype, id):
-		frappe.throw(
-			_("{0} {1} does not exist").format(doctype, id)
-		)
-
-	doc = frappe.get_doc(doctype, id)
-
-	doc.check_permission("delete")
-
-	frappe.delete_doc(
+	if frappe.db.exists(
 		doctype,
 		id,
-	)
+	):
+		frappe.delete_doc(
+			doctype,
+			id,
+			ignore_permissions=True,
+		)
 
 	return {
 		"success": True,
