@@ -1,7 +1,7 @@
 <template>
 	<section>
 		<h1
-			class="text-balance text-[1.75rem] font-bold leading-[1.2] tracking-tight text-brand-dark lg:text-[2.5rem] lg:leading-[1.15]"
+			class="text-balance text-[1.75rem] font-bold leading-[1.2] tracking-[-0.02em] font-brand text-brand-ink lg:text-[2.5rem] lg:leading-[1.15]"
 		>
 			One system for a CA, CS or tax practice to run its compliance work
 		</h1>
@@ -27,7 +27,7 @@
 			</figcaption>
 		</figure>
 
-		<h2 class="mt-9 text-xl font-semibold text-brand-dark">What it does</h2>
+		<h2 class="mt-9 text-xl font-semibold font-brand text-brand-ink">What it does</h2>
 		<ul class="mt-2 divide-y divide-outline-gray-1">
 			<li v-for="feature in features" :key="feature.title" class="flex gap-4 py-4">
 				<span

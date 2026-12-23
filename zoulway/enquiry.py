@@ -1,6 +1,7 @@
 """One Compliance enquiry form, opened by the audience from a QR code.
 
-Each submission creates a CRM Lead and a CRM Task for the first call.
+Each submission creates a CRM Lead and a CRM Task for the first call,
+plus a second CRM Task for the demo when a demo date is given.
 """
 
 import io
@@ -16,7 +17,7 @@ from frappe.utils import add_days, escape_html, formatdate, get_url, getdate, no
 ENQUIRY_ROUTE = "one-compliance"
 LEAD_SOURCE = "One Compliance QR"
 SETTINGS = "One Compliance Enquiry Settings"
-CALL_DUE_TIME = time(18, 0)
+TASK_DUE_TIME = time(18, 0)
 MAX_LENGTH = 140
 
 
@@ -52,7 +53,7 @@ def submit_enquiry(
 
 	assignee = get_assignee()
 	lead = create_lead(enquiry, assignee)
-	create_first_call_task(enquiry, lead, assignee)
+	create_tasks(enquiry, lead, assignee)
 
 	return {"success": True}
 
@@ -77,18 +78,24 @@ def create_lead(enquiry, assignee=None):
 	return lead.insert(ignore_permissions=True)
 
 
-def create_first_call_task(enquiry, lead, assignee=None):
-	# Without a preferred date, the call is due the next day.
+def create_tasks(enquiry, lead, assignee=None):
+	# Every enquiry needs a first call. Without a preferred date, it is due the next day.
 	call_date = enquiry.first_call_date or getdate(add_days(nowdate(), 1))
+	create_task(_("First call: {0}"), call_date, enquiry, lead, assignee)
 
+	if enquiry.demo_expected_date:
+		create_task(_("Demo: {0}"), enquiry.demo_expected_date, enquiry, lead, assignee)
+
+
+def create_task(title, date, enquiry, lead, assignee=None):
 	task = frappe.new_doc("CRM Task")
 	task.update(
 		{
-			"title": _("First call: {0}").format(enquiry.full_name)[:MAX_LENGTH],
+			"title": title.format(enquiry.full_name)[:MAX_LENGTH],
 			"status": "Todo",
 			"priority": "High",
-			"start_date": call_date,
-			"due_date": datetime.combine(call_date, CALL_DUE_TIME),
+			"start_date": date,
+			"due_date": datetime.combine(date, TASK_DUE_TIME),
 			"description": get_task_description(enquiry),
 			"reference_doctype": "CRM Lead",
 			"reference_docname": lead.name,
@@ -124,7 +131,7 @@ def get_task_description(enquiry):
 
 
 def get_assignee():
-	"""User who receives the lead and the first call task, if one is set and still active."""
+	"""User who receives the lead and the tasks, if one is set and still active."""
 	user = frappe.db.get_single_value(SETTINGS, "assign_to")
 	return user if user and frappe.db.get_value("User", user, "enabled") else None
 

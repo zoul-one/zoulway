@@ -14,7 +14,7 @@
 			>
 				<span class="lucide-check size-6" aria-hidden="true" />
 			</span>
-			<h2 class="mt-5 text-2xl font-semibold text-brand-dark">
+			<h2 class="mt-5 text-2xl font-brand font-bold text-brand-ink">
 				Thank you, {{ submitted.full_name }}
 			</h2>
 			<p class="mt-2 text-base leading-relaxed text-ink-gray-7">
@@ -49,7 +49,7 @@
 		</div>
 
 		<form v-else novalidate @submit.prevent="submit">
-			<h2 class="text-2xl font-semibold text-brand-dark">Request a call</h2>
+			<h2 class="text-2xl font-brand font-bold text-brand-ink">Request a call</h2>
 			<p class="mt-2 text-base leading-relaxed text-ink-gray-7">
 				Only your name and phone number are needed.
 			</p>
@@ -149,14 +149,11 @@
 				type="submit"
 				size="lg"
 				variant="solid"
-				class="mt-6 !h-12 w-full !bg-brand !text-lg !text-white hover:!bg-brand-dark"
+				class="mt-6 !h-12 w-full !bg-brand !text-lg !text-white hover:!bg-brand-ink"
 				label="Request a call"
 				:loading="loading"
 				loading-text="Sending"
 			/>
-			<p class="mt-3 text-center text-sm text-ink-gray-6">
-				Your details go to the Zoul Technologies sales team.
-			</p>
 		</form>
 	</section>
 </template>
