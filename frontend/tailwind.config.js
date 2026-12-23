@@ -5,14 +5,17 @@ export default {
 	content: ["./index.html", "./src/**/*.{vue,js}", ...frappeUIContent],
 	theme: {
 		extend: {
-			// Taken from the One Compliance brochure
+			// From the OneCompliance logo sheet: Zoul Green, Deep Ink, Fresh Mint, Calm Tint
 			colors: {
 				brand: {
-					DEFAULT: "#174c45",
-					dark: "#0f3d33",
-					accent: "#2f9e7a",
-					tint: "#f0f7f4",
+					DEFAULT: "#1b693f",
+					ink: "#0f2a1e",
+					mint: "#3fb57a",
+					tint: "#e7f2ec",
 				},
+			},
+			fontFamily: {
+				brand: ['"Plus Jakarta Sans Variable"', "sans-serif"],
 			},
 		},
 	},

@@ -149,6 +149,11 @@
     "@floating-ui/dom" "^1.8.1"
     "@floating-ui/utils" "^0.2.13"
 
+"@fontsource-variable/plus-jakarta-sans@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/plus-jakarta-sans/-/plus-jakarta-sans-5.3.1.tgz#70aa711ca817ac0afca514dc42449922f1f59ed9"
+  integrity sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==
+
 "@iconify/types@^2.0.0":
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/@iconify/types/-/types-2.0.0.tgz#ab0e9ea681d6c8a1214f30cd741fe3a20cc57f57"

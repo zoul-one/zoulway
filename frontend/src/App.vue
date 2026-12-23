@@ -2,11 +2,16 @@
 	<div class="min-h-screen bg-white text-ink-gray-8">
 		<header class="border-b border-outline-gray-1">
 			<div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-4 lg:px-8">
-				<img :src="logo" alt="" class="size-10" />
+				<img :src="logo" alt="" class="h-10 w-auto" />
 				<div>
-					<p class="text-lg font-semibold text-brand-dark">One Compliance</p>
-					<p class="mt-0.5 text-sm text-ink-gray-6">
-						by Zoul Technologies Private Limited
+					<p class="font-brand text-[22px] leading-none tracking-[-0.03em]">
+						<span class="font-extrabold text-brand-ink">One</span
+						><span class="font-medium text-brand">Compliance</span>
+					</p>
+					<p class="mt-1.5 text-sm text-ink-gray-6">
+						Recurring compliance, automated<span class="hidden sm:inline">
+							· by Zoul Technologies</span
+						>
 					</p>
 				</div>
 			</div>
