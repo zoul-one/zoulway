@@ -14,7 +14,7 @@ bench install-app zoulway
 
 ### One Compliance enquiry form
 
-A public page at `/one-compliance` introduces One Compliance and collects enquiries. Each submission creates a **CRM Lead** and a **CRM Task** for the first call. It needs [Frappe CRM](https://github.com/frappe/crm) on the same site.
+A public page at `/one-compliance` introduces One Compliance and collects enquiries. Each submission creates a **CRM Lead** and a **CRM Task** for the first call, plus a second **CRM Task** for the demo when a demo date is given. It needs [Frappe CRM](https://github.com/frappe/crm) on the same site.
 
 1. Install Frappe CRM, then run `bench --site <site> migrate` and `bench build --app zoulway`.
 2. Open **One Compliance Enquiry Settings** and choose who receives the enquiries.

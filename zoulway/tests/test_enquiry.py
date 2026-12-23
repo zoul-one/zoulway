@@ -37,17 +37,22 @@ class TestEnquiry(IntegrationTestCase):
 	def set_assignee(self, user):
 		frappe.db.set_single_value(SETTINGS, "assign_to", user)
 
-	def get_lead_and_task(self, phone):
+	def get_lead_and_tasks(self, phone):
 		lead = frappe.get_last_doc("CRM Lead", {"mobile_no": phone})
 		tasks = frappe.get_all(
 			"CRM Task",
 			filters={"reference_doctype": "CRM Lead", "reference_docname": lead.name},
 			fields=["*"],
+			order_by="name asc",
 		)
+		return lead, tasks
+
+	def get_lead_and_task(self, phone):
+		lead, tasks = self.get_lead_and_tasks(phone)
 		self.assertEqual(len(tasks), 1)
 		return lead, tasks[0]
 
-	def test_full_enquiry_creates_lead_and_task(self):
+	def test_full_enquiry_creates_lead_and_two_tasks(self):
 		call_date, demo_date = add_days(nowdate(), 3), add_days(nowdate(), 7)
 		submit_enquiry(
 			full_name="Ravi Kumar Menon",
@@ -58,7 +63,7 @@ class TestEnquiry(IntegrationTestCase):
 			first_call_date=call_date,
 			demo_expected_date=demo_date,
 		)
-		lead, task = self.get_lead_and_task("+91 98765 43210")
+		lead, tasks = self.get_lead_and_tasks("+91 98765 43210")
 
 		self.assertEqual((lead.first_name, lead.last_name), ("Ravi", "Kumar Menon"))
 		self.assertEqual(lead.whatsapp_number, "+91 98765 43211")
@@ -66,9 +71,12 @@ class TestEnquiry(IntegrationTestCase):
 		self.assertEqual(lead.source, LEAD_SOURCE)
 		self.assertEqual(lead.first_call_date, getdate(call_date))
 		self.assertEqual(lead.demo_expected_date, getdate(demo_date))
-		self.assertEqual(task.title, "First call: Ravi Kumar Menon")
-		self.assertEqual(task.status, "Todo")
-		self.assertEqual(task.due_date, datetime.combine(getdate(call_date), time(18, 0)))
+		self.assertEqual([t.title for t in tasks], ["First call: Ravi Kumar Menon", "Demo: Ravi Kumar Menon"])
+		self.assertEqual([t.status for t in tasks], ["Todo", "Todo"])
+		self.assertEqual(
+			[t.due_date for t in tasks],
+			[datetime.combine(getdate(date), time(18, 0)) for date in (call_date, demo_date)],
+		)
 
 	def test_name_and_phone_are_enough(self):
 		submit_enquiry(full_name="Asha", phone="9876500001")
@@ -80,16 +88,19 @@ class TestEnquiry(IntegrationTestCase):
 
 	def test_enquiry_is_assigned(self):
 		self.set_assignee(ASSIGNEE)
-		submit_enquiry(full_name="Asha", phone="9876500002")
-		lead, task = self.get_lead_and_task("9876500002")
+		submit_enquiry(full_name="Asha", phone="9876500002", demo_expected_date=add_days(nowdate(), 7))
+		lead, tasks = self.get_lead_and_tasks("9876500002")
 
 		self.assertEqual(lead.lead_owner, ASSIGNEE)
-		self.assertEqual(task.assigned_to, ASSIGNEE)
-		self.assertTrue(
-			frappe.db.exists(
-				"ToDo", {"reference_type": "CRM Task", "reference_name": task.name, "allocated_to": ASSIGNEE}
+		self.assertEqual(len(tasks), 2)
+		for task in tasks:
+			self.assertEqual(task.assigned_to, ASSIGNEE)
+			self.assertTrue(
+				frappe.db.exists(
+					"ToDo",
+					{"reference_type": "CRM Task", "reference_name": task.name, "allocated_to": ASSIGNEE},
+				)
 			)
-		)
 
 	def test_disabled_assignee_does_not_lose_the_lead(self):
 		self.set_assignee(ASSIGNEE)

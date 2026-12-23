@@ -154,9 +154,6 @@
 				:loading="loading"
 				loading-text="Sending"
 			/>
-			<p class="mt-3 text-center text-sm text-ink-gray-6">
-				Your details go to the Zoul Technologies sales team.
-			</p>
 		</form>
 	</section>
 </template>
