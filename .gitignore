@@ -53,3 +53,7 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+node_modules
+zoulway/public/frontend
+zoulway/www/one-compliance.html

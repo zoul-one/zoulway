@@ -1,0 +1,22 @@
+@import "frappe-ui/style.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+/* iOS zooms the page when a focused input has text smaller than 16px */
+@media (max-width: 1023px) {
+	.enquiry-form input:not([type="checkbox"]) {
+		font-size: 16px;
+	}
+}
